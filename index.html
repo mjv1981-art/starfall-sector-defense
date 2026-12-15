@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#060b10">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="STARFALL">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 2.5l18 9v15.2c0 9.8-7.4 16.4-18 18.8C13.4 43.1 6 36.5 6 26.7V11.5l18-9z' fill='%23152a38' stroke='%2365e6ff'/%3E%3Cpath d='M24 10.5l3.8 8.2 8.9.9-6.7 6 1.9 8.8L24 30l-7.9 4.4 1.9-8.8-6.7-6 8.9-.9 3.8-8.2z' fill='%23ffb347'/%3E%3C/svg%3E">
+  <title>STARFALL // Sector Defense</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="app">
+      <!-- ======================================================= TOP HUD -->
+      <header id="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <defs>
+                <linearGradient id="bmGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#31586b"/>
+                  <stop offset="1" stop-color="#0b1b26"/>
+                </linearGradient>
+              </defs>
+              <path d="M24 2.5l18 9v15.2c0 9.8-7.4 16.4-18 18.8C13.4 43.1 6 36.5 6 26.7V11.5l18-9z" fill="url(#bmGrad)" stroke="#8fb7c8" stroke-width="1.5"/>
+              <path d="M24 10.5l3.8 8.2 8.9.9-6.7 6 1.9 8.8L24 30l-7.9 4.4 1.9-8.8-6.7-6 8.9-.9 3.8-8.2z" fill="#ffb347" stroke="#5a340b" stroke-width="1"/>
+              <path d="M10 15.5L17.5 19M38 15.5L30.5 19" stroke="#ffcf7a" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>STARFALL</h1>
+            <p id="brand-sub">OUTPOST KESTREL <span>•</span> SECTOR 7G</p>
+          </div>
+        </div>
+
+        <div class="phase">
+          <div class="phase-top">
+            <span class="phase-wave" id="wave-label">WAVE 01 / 18</span>
+            <span class="phase-status" id="wave-status">STANDBY</span>
+          </div>
+          <div class="phase-bar" id="phase-bar"><i id="wave-progress"></i></div>
+          <div class="phase-sub" id="wave-sub">Defense grid offline</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="res credits" title="Requisition credits. Earned from kills and wave bonuses.">
+            <span class="res-ico">
+              <svg viewBox="0 0 24 24"><path d="M12 2l8.4 5v10L12 22l-8.4-5V7L12 2z" fill="#2b1a06" stroke="#ffb347" stroke-width="1.5"/><path d="M15.4 8.3a4.8 4.8 0 100 7.4" fill="none" stroke="#ffd27a" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <div class="res-text"><small>CREDITS</small><b id="hud-credits">350</b></div>
+          </div>
+          <div class="res core" id="core-res" title="Command core integrity. If this reaches zero, the outpost is lost.">
+            <span class="res-ico">
+              <svg viewBox="0 0 24 24"><path d="M12 2l8 3v6.4c0 4.7-3.3 8.1-8 10.1-4.7-2-8-5.4-8-10.1V5l8-3z" fill="#0b2531" stroke="#65e6ff" stroke-width="1.5"/><path d="M5.5 12.2h3.2l1.7-3.4 2.3 6 1.8-3.4h4" fill="none" stroke="#bff5ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="res-text core-text">
+              <div class="core-line"><small>CORE INTEGRITY</small><b><span id="hud-core">100</span><em id="hud-core-max">/ 100</em></b></div>
+              <div class="core-bar" id="core-bar"><i id="core-fill"></i></div>
+            </div>
+          </div>
+          <div class="hud-buttons">
+            <button id="btn-speed" class="icon-btn speed-btn" type="button" title="Simulation speed (F)" aria-label="Toggle simulation speed">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span id="speed-label">1×</span>
+            </button>
+            <button id="btn-pause" class="icon-btn pause-btn" type="button" title="Pause (Space)" aria-label="Pause game">
+              <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4.2" height="16" rx="1" fill="currentColor"/><rect x="13.8" y="4" width="4.2" height="16" rx="1" fill="currentColor"/></svg>
+              <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8V4z" fill="currentColor"/></svg>
+            </button>
+            <button id="btn-audio" class="icon-btn audio-btn" type="button" title="Mute audio (M)" aria-label="Toggle audio">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L12 5.5v13l-4.4-4H4v-5z" fill="currentColor"/><path class="audio-wave" d="M15.2 9.2a4 4 0 010 5.6M17.8 6.8a7.4 7.4 0 010 10.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path class="audio-slash" d="M4.5 4.5l15 15" fill="none" stroke="#ff6b5e" stroke-width="2.1" stroke-linecap="round"/></svg>
+            </button>
+            <button id="btn-fullscreen" class="icon-btn fullscreen-btn" type="button" title="Fullscreen" aria-label="Toggle fullscreen" aria-pressed="false">
+              <svg class="ico-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="ico-collapse" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ======================================================= BATTLEFIELD -->
+      <main id="map-wrap">
+        <canvas id="game" width="1090" height="836" aria-label="Sector battlefield"></canvas>
+        <div class="map-vignette" aria-hidden="true"></div>
+        <div class="map-scanlines" aria-hidden="true"></div>
+        <div id="boss-bar" class="boss-bar hidden" aria-hidden="true">
+          <div class="boss-top"><span class="boss-tag">APEX ORGANISM</span><span id="boss-name">HIVE BEHEMOTH</span><span id="boss-hp">100%</span></div>
+          <div class="boss-track"><i id="boss-fill"></i></div>
+        </div>
+        <div id="cursor-hint" class="cursor-hint hidden" aria-live="polite"></div>
+        <div id="banner" class="banner" aria-live="polite"></div>
+        <div id="feed" class="feed" aria-live="polite"></div>
+      </main>
+
+      <!-- ======================================================= SIDEBAR -->
+      <aside id="sidebar">
+        <section class="panel dossier-panel" id="dossier-panel">
+          <div class="panel-head"><span><i class="dot"></i>SECTOR COMMAND</span><span class="panel-tag">LIVE FEED</span></div>
+          <div class="dossier" id="dossier"></div>
+        </section>
+
+        <section class="panel build-panel">
+          <div class="panel-head"><span><i class="dot"></i>DEFENSE GRID</span><span class="panel-tag">[1—4]</span></div>
+          <div id="build-grid" class="build-grid"></div>
+        </section>
+
+        <section class="panel super-panel">
+          <div class="panel-head"><span><i class="dot"></i>ORBITAL COMMAND</span><span class="panel-tag">[Q · W · E]</span></div>
+          <div id="super-grid" class="super-grid"></div>
+        </section>
+
+        <section class="panel wave-panel">
+          <div class="panel-head"><span><i class="dot"></i>WAVE INTEL</span><span class="panel-tag" id="wave-tag">01 / 18</span></div>
+          <div id="wave-comp" class="wave-comp"></div>
+          <div class="wave-actions">
+            <div class="wave-timer"><small id="wave-timer-label">NEXT WAVE</small><b id="wave-timer">0:22</b></div>
+            <button id="launch-btn" class="btn btn-amber launch-btn" type="button" title="Launch the wave early for bonus credits (Enter)">
+              <span id="launch-label">LAUNCH NOW</span><span id="launch-bonus">+66 CR</span>
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- ======================================================= TITLE -->
+      <div id="title-overlay" class="overlay title-overlay">
+        <div class="title-inner">
+          <button id="title-fs-btn" class="title-fs-btn" type="button" aria-pressed="false" title="Toggle fullscreen (recommended)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="title-fs-label">FULLSCREEN</span>
+          </button>
+          <div class="title-top">
+            <div class="kicker" id="title-kicker"><i></i>KESTREL DEFENSE INITIATIVE <span>//</span> SECTOR 7G <span>//</span> LAST STAND PROTOCOL</div>
+            <div class="title-main">
+              <h1 class="title-logo"><span>STAR</span><span class="amber">FALL</span></h1>
+              <div class="title-sub"><span id="title-sub-text">OUTPOST KESTREL</span></div>
+              <p class="title-copy" id="title-copy">A xeno brood is tearing through the rift on Kestrel's ash moon. Fortify the defense grid and burn the swarm back into the dark.</p>
+              <div class="title-features">
+                <div><b>18</b><span>WAVES</span></div>
+                <div><b>04</b><span>TURRET CLASSES</span></div>
+                <div><b>03</b><span>SUPERWEAPONS</span></div>
+                <div><b>10</b><span>FRAMES / SPRITE</span></div>
+              </div>
+              <div class="stage-select">
+                <div class="section-label"><span>SELECT DEPLOYMENT ZONE</span><em id="stage-meta">INITIALIZING</em></div>
+                <div id="stage-row" class="stage-row"><div class="stage-loading">PAINTING SECTOR IMAGERY…</div></div>
+                <div id="stage-threat" class="stage-threat"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="title-bottom">
+            <div class="difficulty-wrap">
+              <div class="section-label"><span>SELECT THREAT LEVEL</span></div>
+              <div id="difficulty-row" class="difficulty-row"></div>
+            </div>
+            <div class="deploy-wrap">
+              <div class="deploy-note" id="deploy-note">SECTOR 7G <span>·</span> KESTREL DEFENSE INITIATIVE <span>·</span> 18:42 LOCAL</div>
+              <button id="deploy-btn" class="btn btn-amber btn-deploy" type="button">
+                <span class="deploy-label" id="deploy-label">DEPLOY TO KESTREL</span>
+                <small>INITIALIZE DEFENSE GRID</small>
+              </button>
+              <div class="deploy-sub">Click to engage. The swarm is already moving.</div>
+              <div id="fs-support-note" class="fs-support-note hidden"></div>
+            </div>
+          </div>
+
+          <div class="title-footer">
+            <div class="title-controls">
+              <span><kbd>1</kbd>–<kbd>4</kbd> BUILD</span>
+              <span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd> SUPERWEAPONS</span>
+              <span><kbd>U</kbd> UPGRADE</span>
+              <span><kbd>X</kbd> SALVAGE</span>
+              <span><kbd>SPACE</kbd> PAUSE</span>
+              <span><kbd>F</kbd> SPEED</span>
+              <span><kbd>ENTER</kbd> LAUNCH WAVE</span>
+            </div>
+            <div class="title-tech">HAND-PAINTED RIFT SPRITES <span>//</span> PROCEDURAL OUTPOST ART <span>//</span> LIVE-SYNTHESIZED AUDIO</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================= PAUSE -->
+      <div id="pause-overlay" class="overlay modal-overlay hidden">
+        <div class="modal">
+          <div class="modal-kicker">TACTICAL HOLD</div>
+          <h2>SIMULATION PAUSED</h2>
+          <p class="modal-copy">Take a breath, Commander. The xenoforms will wait — they are polite like that.</p>
+          <div id="pause-stats" class="pause-stats"></div>
+          <div class="howto-row">
+            <span><kbd>LMB</kbd> select / deploy</span>
+            <span><kbd>RMB</kbd> cancel</span>
+            <span><kbd>ESC</kbd> back / pause</span>
+            <span><kbd>M</kbd> mute</span>
+          </div>
+          <div class="modal-actions">
+            <button id="resume-btn" class="btn btn-amber" type="button">RESUME <small>SPACE</small></button>
+            <button id="pause-restart-btn" class="btn" type="button">RESTART</button>
+            <button id="pause-title-btn" class="btn" type="button">TITLE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================= END -->
+      <div id="end-overlay" class="overlay modal-overlay hidden">
+        <div class="modal end-modal" id="end-modal">
+          <div class="modal-kicker" id="end-kicker">CAMPAIGN COMPLETE</div>
+          <h2 id="end-title">OUTPOST SECURED</h2>
+          <p class="modal-copy" id="end-copy">The brood is broken. Kestrel's lights still burn.</p>
+          <div id="end-stats" class="end-stats"></div>
+          <div class="modal-actions">
+            <button id="end-again-btn" class="btn btn-amber" type="button">REDEPLOY</button>
+            <button id="end-endless-btn" class="btn" type="button">HOLD THE LINE — ENDLESS</button>
+            <button id="end-title-btn" class="btn" type="button">TITLE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate-gate" class="rotate-gate hidden" role="alertdialog" aria-label="Rotate device to landscape" aria-hidden="true">
+    <div class="rotate-gate-inner">
+      <div class="rotate-kicker">DISPLAY ORIENTATION LOCK</div>
+      <div class="rotate-device" aria-hidden="true">
+        <svg viewBox="0 0 160 130">
+          <g transform="translate(80 65)">
+            <g transform="rotate(-27)">
+              <rect x="-24" y="-44" width="48" height="88" rx="9" fill="rgba(13,23,32,0.92)" stroke="#65e6ff" stroke-width="2.2"/>
+              <rect x="-17" y="-33" width="34" height="61" rx="3" fill="rgba(101,230,255,0.08)" stroke="rgba(101,230,255,0.3)" stroke-width="1"/>
+              <circle cx="0" cy="36" r="2.4" fill="#65e6ff"/>
+            </g>
+            <path d="M45 -32 A56 56 0 0 1 49 30" fill="none" stroke="#ffb347" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M40 -38 L48 -33 L41 -25" fill="none" stroke="#ffb347" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-45 32 A56 56 0 0 1 -49 -30" fill="none" stroke="rgba(101,230,255,0.35)" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 8"/>
+          </g>
+        </svg>
+      </div>
+      <h2>ROTATE TO LANDSCAPE</h2>
+      <p>STARFALL is a landscape command deck. Turn your device sideways to continue.</p>
+      <button id="gate-fs-btn" class="btn btn-amber rotate-fs-btn" type="button">
+        <span id="gate-fs-label">ENTER FULLSCREEN</span>
+        <small>AUTO-ROTATE IF YOUR BROWSER ALLOWS IT</small>
+      </button>
+      <div class="rotate-hint" id="rotate-hint">Portrait play is locked. Your run is paused while the device is turned.</div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/tower-art.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/stage-world.js"></script>
+  <script src="js/game-core.js"></script>
+  <script src="js/game-ui.js"></script>
+  <script src="js/game-render.js"></script>
+</body>
+</html>

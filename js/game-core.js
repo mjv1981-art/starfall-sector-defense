@@ -99,6 +99,7 @@
     return out;
   }
 
+  G.routeSamples = stage => catmull(stage.path, 24);
   const PATH_START = 84;
   let stagePathDense = [];
   let stagePathCum = [0];
@@ -108,7 +109,7 @@
     const stage = C.STAGES[stageId] || C.STAGES[C.DEFAULT_STAGE];
     G.stage = stage;
     G.stageId = stage.id;
-    const raw = catmull(stage.path, 24);
+    const raw = G.routeSamples(stage);
     const out = [];
     let prev = null;
     for (let i = 0; i < raw.length; i++) {

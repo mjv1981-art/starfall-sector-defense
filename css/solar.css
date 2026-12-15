@@ -1,0 +1,85 @@
+/* Theme controls share the existing fixed-size, scaled game viewport. */
+.style-choice {
+  display:flex; align-self:center; background:#06151ee8;
+  border:1px solid #608290; border-radius:5px; padding:3px;
+  gap:2px; width:max-content; z-index:5; position:relative;
+}
+.style-choice button {
+  border:0; padding:0 13px; height:34px; border-radius:3px;
+  color:#e2f4fc; background:transparent; cursor:pointer;
+  font:700 12px var(--font-display); letter-spacing:1px; text-transform:uppercase;
+}
+.style-choice button:hover {background:#20485a}
+.style-choice button[aria-pressed=true] {
+  background:linear-gradient(#ffdf90,#ffb946); color:#23190e;
+  box-shadow:inset 0 0 0 1px #fff3ae91,0 0 14px #ffa83b38;
+}
+.style-choice button:focus-visible {outline:2px solid white;outline-offset:2px}
+.style-pending [data-style=solar] {cursor:progress;color:#ffcb70;animation:reef-load .6s infinite alternate}
+@keyframes reef-load { to {opacity:.45} }
+.title-inner>.style-choice {position:absolute;top:21px;right:185px}
+.title-inner>.style-choice:before {
+  content:"VISUAL STYLE"; position:absolute; right:105%;white-space:nowrap;
+  top:13px; color:#f7eccc; font:700 10px var(--font-mono); letter-spacing:1.5px;
+}
+#topbar .brand {flex-basis:232px;padding-left:12px;gap:7px}
+#topbar .brand-text h1 {font-size:21px}
+#topbar #brand-sub {font-size:7.5px;letter-spacing:.6px}
+#topbar .style-choice {margin-right:12px}
+#topbar .style-choice button {padding:0 11px;font-size:11px}
+#pause-overlay .style-choice {margin:14px auto}
+.solar {
+  --cyan:#69f7ef;--amber:#ffcb70;--amber-hot:#ffe4a2;--line:#436169;
+  --text:#fff8df;--muted:#aec6c6;--panel:#0c272f;
+}
+.solar #topbar,.solar .panel,.solar .modal {
+  background:linear-gradient(115deg,#15343a,#061820 80%);border-color:#957d54;
+}
+.solar #topbar::before,.solar .title-overlay::before,.solar .panel::before {display:none}
+.solar #topbar::after,.solar .title-overlay::after {background:linear-gradient(90deg,#a97b43,#ffda87,#866438)}
+.solar #sidebar {background:#05161c}
+.solar .panel-head {border-bottom-color:#816845;color:#ffe1a5;letter-spacing:2px}
+.solar .panel-head .dot {background:#ffda93;box-shadow:0 0 9px #ffb445}
+.solar .build-card:not(.selected),.solar .super-card:not(.selected),.solar .diff-card:not(.selected) {
+  background:linear-gradient(135deg,#14353c,#081c23); border-color:#57706a;
+}
+.solar .build-card:hover,.solar .super-card:hover,.solar .diff-card:hover {border-color:#ffcf80}
+.solar .btn-amber:not(:disabled) {background:linear-gradient(#ffe69f,#f4ae40);color:#271903;border-color:#ffe5ad}
+.solar .title-overlay {
+  background:linear-gradient(90deg,#04171bf5 0%,#06191ed4 39%,#03202818 80%),
+             linear-gradient(0deg,#04171cf5 0%,transparent 62%,#041b23ae 100%),
+             url('../solar/sea.webp') center / cover;
+}
+.solar .title-logo,.solar .brand-text h1 {font-family:Georgia,serif;font-weight:normal}
+.solar .title-logo {font-size:123px;letter-spacing:.055em}
+.solar .title-logo span {background-image:linear-gradient(#fffefa,#ffe7b9);filter:drop-shadow(0 3px 8px #06191d)}
+.solar .title-logo .amber {background-image:linear-gradient(#ffeeb5,#ffc960)}
+.solar .title-copy,.solar .kicker,.solar .title-tech,.solar .deploy-note {color:#cbe3e3}
+.solar .title-sub {color:#ffdf9d}
+.solar .stage-card.selected,.solar .diff-card.selected {border-color:#ffcf83;box-shadow:0 0 16px #fab4414f}
+.solar .stage-thumb {filter:none}
+.solar .brand-mark svg {display:none}
+.solar .brand-mark {background: url('../solar/atlas.webp') 100% 100% / 300% 200% no-repeat}
+.solar .stage-info small {text-transform:uppercase}
+.solar .feed-item {background:#061821e0}
+
+.solar-emblem {display:none}
+.solar .solar-emblem {
+  display:block;
+  position:absolute; right:155px;top:151px;width:410px;height:410px;
+  pointer-events:none; border-radius:50%;
+  background:radial-gradient(circle,#1dffff75,transparent 68%);
+  box-shadow:0 0 0 1px #fcda9240,0 0 45px 20px #58f8fe12;
+}
+.solar .solar-emblem i,.solar .solar-emblem:before,.solar .solar-emblem:after {position:absolute;inset:0;content:"";border-radius:50%}
+.solar .solar-emblem i {
+  border-radius:0; inset:9px;
+  background:url('../solar/atlas.webp') 100% 100% / 300% 200% no-repeat;
+  filter:drop-shadow(8px 18px 17px #001922c2);
+}
+.solar .solar-emblem:before {inset:-33px;border:2px dashed #c9fbff4d;animation:orbit 160s linear infinite}
+.solar .solar-emblem:after {inset:-53px;border:1px solid #ffde9f66;background:radial-gradient(circle at 50% 1%,#ffdb8b 4px,transparent 5px);animation:orbit 35s linear infinite}
+@keyframes orbit { to {transform:rotate(360deg)} }
+@media (prefers-reduced-motion:reduce) {.solar .solar-emblem:before,.solar .solar-emblem:after {animation:none}}
+.solar .stage-card .stage-thumb {opacity:1;filter:brightness(1.2)}
+.solar .title-inner>.style-choice:before {text-shadow:0 1px 4px black}

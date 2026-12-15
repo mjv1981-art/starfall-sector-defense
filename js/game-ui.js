@@ -332,6 +332,11 @@
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.scale(s, s);
+    if (G.reef.active) {
+      G.reef.tower(ctx,type,level,0,64,76);
+      ctx.restore();
+      return;
+    }
     ctx.drawImage(arts.base.canvas, 0, 0, 256, 256, 0, 0, 128, 128);
     ctx.save();
     ctx.translate(64, 62);
@@ -418,7 +423,7 @@
       html += '<button type="button" class="diff-card" data-diff="' + id + '">' +
         '<span class="diff-name">' + d.label + '<em>' + d.credits + ' CR</em></span>' +
         '<span class="diff-tag">' + d.tagline + '</span>' +
-        '<span class="diff-blurb">' + d.blurb + '</span>' +
+        '<span class="diff-blurb">' + (G.reef.active ? d.blurb.replace('xenoforms','machines').replace('the brood','the fleet') : d.blurb) + '</span>' +
         '</button>';
     }
     dom.difficultyRow.innerHTML = html;
@@ -522,10 +527,11 @@
     for (let i = 0; i < C.STAGE_ORDER.length; i++) {
       const id = C.STAGE_ORDER[i];
       const st = C.STAGES[id];
-      html += '<button type="button" class="stage-card" data-stage="' + id + '" title="' + st.blurb + '">' +
+      const zone = G.reef.active && G.reef.zones[id];
+      html += '<button type="button" class="stage-card" data-stage="' + id + '" title="' + (zone ? zone[1] : st.blurb) + '">' +
         '<canvas class="stage-thumb" width="400" height="188" aria-hidden="true"></canvas>' +
         '<span class="stage-top"><em>' + st.code + '</em><span>' + st.waves.length + ' WAVES</span></span>' +
-        '<span class="stage-info"><b>' + st.name + '</b><small>' + st.biome + ' // ' + st.sector + '</small></span>' +
+        '<span class="stage-info"><b>' + st.name + '</b><small>' + (zone ? zone[0] : st.biome) + ' // ' + st.sector + '</small></span>' +
         '</button>';
     }
     dom.stageRow.innerHTML = html;
@@ -550,14 +556,16 @@
     const stage = C.STAGES[G.selectedStageId] || C.STAGES[C.DEFAULT_STAGE];
     if (dom.titleKicker) dom.titleKicker.innerHTML = '<i></i>' + stage.corp + ' <span>//</span> ' + stage.sector + ' <span>//</span> LAST STAND PROTOCOL';
     setText(dom.titleSubText, stage.titleSub);
-    setText(dom.titleCopy, stage.blurb);
+    const zone = G.reef.active && G.reef.zones[stage.id];
+    setText(dom.titleCopy, zone ? zone[1] : stage.blurb);
+    document.querySelector('.deploy-sub').textContent = zone ? 'Start the defense. The fleet is approaching.' : 'Click to engage. The swarm is already moving.';
     if (dom.brandSub) dom.brandSub.innerHTML = stage.titleSub + ' <span>•</span> ' + stage.sector;
     document.title = 'STARFALL // ' + stage.name;
     if (dom.canvas) dom.canvas.setAttribute('aria-label', stage.name + ' battlefield');
     if (dom.coreRes) dom.coreRes.setAttribute('title', 'Command core integrity. If this reaches zero, ' + stage.titleSub + ' is lost.');
     setText(dom.deployLabel, 'DEPLOY TO ' + (STAGE_DEPLOY[stage.id] || stage.name.toUpperCase()));
     if (dom.deployNote) dom.deployNote.innerHTML = stage.sector + ' <span>·</span> ' + stage.corp + ' <span>·</span> 18:42 LOCAL';
-    if (dom.stageThreat) dom.stageThreat.innerHTML = '<b>THREAT</b><span>' + stage.threat + '</span>';
+    if (dom.stageThreat) dom.stageThreat.innerHTML = '<b>THREAT</b><span>' + (zone ? zone[2] : stage.threat) + '</span>';
   };
 
   G.onTitleStageChanged = function () {
@@ -573,6 +581,7 @@
   // ------------------------------------------------------------------ feed & banners
   G.feed = function (text, tone, tag) {
     if (!dom.feed) return;
+    text = G.reef.message(text);
     const item = document.createElement('div');
     item.className = 'feed-item ' + (tone || 'info');
     const tags = { info: 'COMMS', good: 'INTEL', warn: 'ALERT', bad: 'ALERT', super: 'ORBITAL' };
@@ -590,6 +599,7 @@
   let bannerTimer = null;
   G.banner = function (title, sub, tone, duration) {
     if (!dom.banner) return;
+    title = G.reef.message(title); sub = G.reef.message(sub);
     dom.banner.innerHTML = '<div class="b-title">' + title + '</div>' + (sub ? '<div class="b-sub">' + sub + '</div>' : '');
     dom.banner.style.animationDuration = (duration || 2600) + 'ms';
     dom.banner.className = 'banner';
@@ -704,7 +714,7 @@
     const order = C.ENEMY_ORDER;
     for (let i = 0; i < order.length; i++) {
       const t = order[i];
-      if (counts[t]) parts.push(counts[t] + ' ' + ENEMY_PLURAL[t]);
+      if (counts[t]) parts.push(counts[t] + ' ' + (G.reef.active ? G.reef.machines[t][0] + (counts[t]===1?'':'s') : ENEMY_PLURAL[t]));
     }
     return parts.join(' · ');
   }
@@ -731,7 +741,24 @@
     let main = 'Sector Command is on the line. The next wave is already on the scope.';
     let tip = 'Stagger your turrets where the lane bends. Overlapping fields of fire beat one perfect gun.';
 
-    if (boss) {
+    if (G.reef.active) {
+      if (boss) {
+        main = bossIds.map(id=>G.reef.machines[id][0]).join(' + ') + ' inbound. The machines will deploy reinforcements when destroyed.';
+        tip = air ? 'Place a Hammer Battery near a bend to cover the air approach. Keep a reserve for the escorts.' : 'Let Prism lock onto the armor and save a pulse for the smaller machines.';
+      } else if (airPct>=.34) {
+        main = 'Aircraft approaching the reef. Cover the causeway with overlapping fire.';
+        tip = counts.wraith ? 'Phase Jets take half damage while translucent. Catch them on the next bend.' : 'Hammer batteries deal extra damage to aircraft.';
+      } else if (counts.mauler) {
+        main = 'Ember Hounds are crossing the channel. Their heat shields resist Cryo.';
+        tip = 'These machines cannot freeze. Concentrate fire near the first bend.';
+      } else if (armorPct>=.34) {
+        main = 'Heavy walkers are moving onto the bridge.';
+        tip = 'Use Prism against armor. Split Walkers release a pair of Razor Jets.';
+      } else {
+        main = 'Fast machines on the causeway. Protect the solar core.';
+        tip = 'Put Cryo near the bend and cover its range with Vulcan fire.';
+      }
+    } else if (boss) {
       const first = bossIds[0];
       if (first === 'dreadmatriarch') {
         main = 'Dreadwing Matriarch signature inbound — an armored apex flyer that births three Dreadwings when it falls.';
@@ -1099,7 +1126,7 @@
         const boss = G.waveHasBoss(s.waveDef || G.getWave(s.waveIndex));
         setClass(dom.waveStatus, 'phase-status');
         setText(dom.waveStatus, 'DEFENSE WINDOW');
-        setText(dom.waveSub, 'Wave ' + G.pad2(s.waveIndex) + ' inbound in ' + G.fmtCountdown(s.prepTimer) + ' — ' + total + ' hostiles' + (boss ? ' // APEX ORGANISM' : ''));
+        setText(dom.waveSub, 'Wave ' + G.pad2(s.waveIndex) + ' inbound in ' + G.fmtCountdown(s.prepTimer) + ' — ' + total + ' hostiles' + (boss ? (G.reef.active ? ' // APEX MACHINE' : ' // APEX ORGANISM') : ''));
         const pct = s.prepMax > 0 ? (1 - s.prepTimer / s.prepMax) * 100 : 0;
         dom.waveProgress.style.width = Math.max(0, Math.min(100, pct)).toFixed(1) + '%';
         setClass(dom.phaseBar, 'phase-bar amber');
@@ -1108,7 +1135,7 @@
         const remaining = s.enemies.length + s.spawnQueue.length;
         setClass(dom.waveStatus, 'phase-status ' + (boss ? 'danger' : 'engaged'));
         setText(dom.waveStatus, boss ? 'APEX ENGAGED' : 'WAVE ENGAGED');
-        setText(dom.waveSub, remaining + ' hostile' + (remaining === 1 ? '' : 's') + ' remaining' + (boss ? ' // ' + boss.def.name.toUpperCase() + ' ON THE FIELD' : ''));
+        setText(dom.waveSub, remaining + ' hostile' + (remaining === 1 ? '' : 's') + ' remaining' + (boss ? ' // ' + G.reef.name(boss.def).toUpperCase() + ' ON THE FIELD' : ''));
         const totalEver = Math.max(1, s.waveTotalEver || 1);
         const pct = (1 - remaining / totalEver) * 100;
         dom.waveProgress.style.width = Math.max(0, Math.min(100, pct)).toFixed(1) + '%';
@@ -1131,7 +1158,7 @@
     const boss = (!titleMode && (s.phase === 'wave' || s.phase === 'defeat')) ? primaryBoss() : null;
     setOverlay(dom.bossBar, !!boss);
     if (boss) {
-      setText(dom.bossName, boss.def.name.toUpperCase());
+      setText(dom.bossName, G.reef.name(boss.def).toUpperCase());
       const pct = Math.max(0, boss.hp / boss.maxHp) * 100;
       dom.bossFill.style.width = pct.toFixed(1) + '%';
       setText(dom.bossHp, Math.ceil(pct) + '%');
@@ -1209,7 +1236,7 @@
     if (victory) {
       dom.endKicker.textContent = 'CAMPAIGN COMPLETE // ' + stage.titleSub + ' SECURED';
       dom.endTitle.textContent = 'SECTOR SECURED';
-      dom.endCopy.textContent = 'The brood is broken and ' + stage.titleSub + ' still stands. ' + waveCount + ' waves crashed against your grid — and the sector knows your name. The rift is quiet… for now.';
+      dom.endCopy.textContent = G.reef.active ? 'The machines have fallen silent. The solar core is secure.' : 'The brood is broken and ' + stage.titleSub + ' still stands. ' + waveCount + ' waves crashed against your grid — and the sector knows your name. The rift is quiet… for now.';
     } else if (endlessDefeat) {
       dom.endKicker.textContent = 'ENDLESS PROTOCOL // SIGNAL LOST';
       dom.endTitle.textContent = 'THE LINE BREAKS';
@@ -1346,6 +1373,7 @@
   }
 
   function onKeyDown(e) {
+    if (e.target.closest?.('.style-choice') && (e.key===' ' || e.key==='Enter')) return;
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (isMobilePortrait()) return;
     const s = G.state;
@@ -1428,6 +1456,21 @@
 
   // ------------------------------------------------------------------ init
   G.initUI = function () {
+    const pauseCopy = dom.pauseOverlay.querySelector('.modal-copy');
+    const tech = document.querySelector('.title-tech');
+    const classicCopy = pauseCopy.textContent, classicTech = tech.innerHTML;
+    G.reef.install(function () {
+      pauseCopy.textContent = G.reef.active ? 'The fleet is holding position. Resume when ready.' : classicCopy;
+      tech.innerHTML = G.reef.active ? 'SOLAR REEF <span>//</span> OCEAN DEFENSE NETWORK' : classicTech;
+      document.querySelector('.boss-tag').textContent=G.reef.active ? 'APEX MACHINE' : 'APEX ORGANISM';
+      buildDifficultyCards();
+      buildStageCards();
+      for (const btn of dom.buildButtons) paintTowerComposite(btn.querySelector('canvas'),btn.dataset.build,2,-.36);
+      G.syncTitle();
+      G.refreshWavePanel();
+      refreshDossier();
+      G.updateCardStates();
+    });
     buildDifficultyCards();
     buildStageCards();
     buildBuildCards();

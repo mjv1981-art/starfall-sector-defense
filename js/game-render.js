@@ -82,6 +82,20 @@
 
   // ------------------------------------------------------------------ world ambience
   function drawPortalGlow() {
+    if (G.reef.active) {
+      const {x,y}=G.stage.spawn;
+      ctx.save();
+      ctx.translate(x,y);
+      if (G.stage.id==='sable') ctx.rotate(Math.PI);
+      ctx.strokeStyle='#ff8752';
+      ctx.lineWidth=4;
+      for(let i=0;i<3;i++) {
+        ctx.globalAlpha=.62+.36*Math.sin(G.state.time*4-i);
+        ctx.beginPath();ctx.moveTo(i*11-12,-14);ctx.lineTo(i*11-5,0);ctx.lineTo(i*11-12,14);ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
     const s = G.state;
     const t = s.time;
     const theme = (Art.themes && Art.themes[G.stage.themeId]) || {};
@@ -123,7 +137,7 @@
     const s = G.state;
     const t = s.time;
     const theme = (Art.themes && Art.themes[G.stage.themeId]) || {};
-    const aura = theme.coreAura || '120,235,255';
+    const aura = G.reef.active ? "97,242,255" : theme.coreAura || '120,235,255';
     const cx = G.stage.core.x;
     const cy = G.stage.core.y - 14;
     const ratio = s.coreMax > 0 ? Math.max(0, Math.min(1, s.coreHp / s.coreMax)) : 1;
@@ -393,14 +407,18 @@
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     if (alphaMul != null) ctx.globalAlpha = alphaMul;
-    ctx.drawImage(art.base.canvas, 0, 0, 256, 256, t.x - 64, t.y - 68, 128, 128);
-    ctx.save();
-    ctx.translate(t.pivotX, t.pivotY);
-    ctx.rotate(angle);
-    const kick = (t.recoil || 0) * (t.type === 'hammer' ? 2.2 : (t.type === 'vulcan' ? 1.3 : 0.9));
-    ctx.translate(-kick, 0);
-    ctx.drawImage(art.turret.canvas, 0, 0, 256, 256, -64, -64, 128, 128);
-    ctx.restore();
+    if (G.reef.active) {
+      G.reef.tower(ctx,t.type,t.level,angle,t.x,t.y,t.recoil);
+    } else {
+      ctx.drawImage(art.base.canvas, 0, 0, 256, 256, t.x - 64, t.y - 68, 128, 128);
+      ctx.save();
+      ctx.translate(t.pivotX, t.pivotY);
+      ctx.rotate(angle);
+      const kick = (t.recoil || 0) * (t.type === 'hammer' ? 2.2 : (t.type === 'vulcan' ? 1.3 : 0.9));
+      ctx.translate(-kick, 0);
+      ctx.drawImage(art.turret.canvas, 0, 0, 256, 256, -64, -64, 128, 128);
+      ctx.restore();
+    }
     ctx.restore();
 
     // muzzle / emitter flashes
@@ -505,7 +523,7 @@
     ctx.translate(e.x, e.y - lift);
     ctx.rotate(e.angle + bank);
     if (e.phasing) ctx.globalAlpha = 0.62;
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = G.reef.active;
     const fw = sheet.cell * 2;
     ctx.drawImage(frozen ? sheet.frozen : sheet.canvas, frame * fw, 0, fw, fw, -sheet.cell / 2, -sheet.cell / 2, sheet.cell, sheet.cell);
     if (e.hitFlash > 0) {
@@ -1318,7 +1336,7 @@
         const angle = t.angle + Math.sin(s.time * 0.35 + t.id * 1.9) * 0.08;
         drawTowerEntity(t, angle);
       } else {
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = G.reef.active;
         ctx.drawImage(world.core.canvas, 0, 0, 480, 480, core.x - 120, core.y - 120, 240, 240);
       }
     }
@@ -1336,7 +1354,7 @@
     ctx.translate(shx, shy);
 
     drawPortalGlow();
-    drawDecals();
+    if (!G.reef.active) drawDecals();
     drawGroundOverlays();
     drawBuildGhost();
 
@@ -1353,7 +1371,7 @@
       if (item.kind === 'tower') drawTowerEntity(item.ref);
       else if (item.kind === 'enemy') drawEnemy(item.ref);
       else {
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = G.reef.active;
         ctx.drawImage(world.core.canvas, 0, 0, 480, 480, core.x - 120, core.y - 120, 240, 240);
       }
     }

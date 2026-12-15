@@ -12,6 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 2.5l18 9v15.2c0 9.8-7.4 16.4-18 18.8C13.4 43.1 6 36.5 6 26.7V11.5l18-9z' fill='%23152a38' stroke='%2365e6ff'/%3E%3Cpath d='M24 10.5l3.8 8.2 8.9.9-6.7 6 1.9 8.8L24 30l-7.9 4.4 1.9-8.8-6.7-6 8.9-.9 3.8-8.2z' fill='%23ffb347'/%3E%3C/svg%3E">
   <title>STARFALL // Sector Defense</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/solar.css">
 </head>
 <body>
   <div id="viewport">
@@ -38,6 +39,10 @@
           </div>
         </div>
 
+        <div class="style-choice" role="group" aria-label="Visual style">
+            <button type="button" data-style="classic" aria-pressed="true">Classic</button>
+            <button type="button" data-style="solar" aria-pressed="false">Solar Reef</button>
+          </div>
         <div class="phase">
           <div class="phase-top">
             <span class="phase-wave" id="wave-label">WAVE 01 / 18</span>
@@ -129,10 +134,15 @@
       <!-- ======================================================= TITLE -->
       <div id="title-overlay" class="overlay title-overlay">
         <div class="title-inner">
+          <div class="style-choice" role="group" aria-label="Visual style">
+            <button type="button" data-style="classic" aria-pressed="true">Classic</button>
+            <button type="button" data-style="solar" aria-pressed="false">Solar Reef</button>
+          </div>
           <button id="title-fs-btn" class="title-fs-btn" type="button" aria-pressed="false" title="Toggle fullscreen (recommended)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span id="title-fs-label">FULLSCREEN</span>
           </button>
+          <div class="solar-emblem" aria-hidden="true"><i></i></div>
           <div class="title-top">
             <div class="kicker" id="title-kicker"><i></i>KESTREL DEFENSE INITIATIVE <span>//</span> SECTOR 7G <span>//</span> LAST STAND PROTOCOL</div>
             <div class="title-main">
@@ -190,6 +200,10 @@
           <div class="modal-kicker">TACTICAL HOLD</div>
           <h2>SIMULATION PAUSED</h2>
           <p class="modal-copy">Take a breath, Commander. The xenoforms will wait — they are polite like that.</p>
+          <div class="style-choice" role="group" aria-label="Visual style">
+            <button type="button" data-style="classic" aria-pressed="true">Classic</button>
+            <button type="button" data-style="solar" aria-pressed="false">Solar Reef</button>
+          </div>
           <div id="pause-stats" class="pause-stats"></div>
           <div class="howto-row">
             <span><kbd>LMB</kbd> select / deploy</span>
@@ -256,6 +270,7 @@
   <script src="js/world.js"></script>
   <script src="js/stage-world.js"></script>
   <script src="js/game-core.js"></script>
+  <script src="js/solar.js"></script>
   <script src="js/game-ui.js"></script>
   <script src="js/game-render.js"></script>
 </body>

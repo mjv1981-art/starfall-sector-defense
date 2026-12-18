@@ -38,6 +38,7 @@
     ready: 400,
   };
 
+  const samples={};
   class AudioEngine {
     constructor() {
       this.ctx = null;
@@ -268,6 +269,21 @@
       const pan = Math.max(-0.85, Math.min(0.85, opts.pan || 0));
       const vol = opts.vol == null ? 1 : opts.vol;
       const g = this._group(pan, vol);
+      if(window.G.reef?.active && Object.hasOwn(G.reef.clips,name)){
+        if(!samples[name]){
+          const raw=Uint8Array.from(atob(G.reef.clips[name]),c=>c.charCodeAt(0));
+          const pcm=new Int16Array(raw.buffer,44);
+          const sound=this.ctx.createBuffer(2,pcm.length/2,44100);
+          for(let j=0;j<2;j++){
+            const channel=sound.getChannelData(j);
+            for(let k=0;k<channel.length;k++)channel[k]=pcm[k*2+j]/32768;
+          }
+          samples[name]=sound;
+        }
+        const src=this.ctx.createBufferSource();src.buffer=samples[name];
+        g.gain.value*=({vulcan:.29,laser:.38,ui:.25,select:.3,error:.38,death:.42,deathAir:.42})[name]||.78;
+        src.connect(g);src.start();return;
+      }
       switch (name) {
         case 'ui':
           this._tone(g, { type: 'square', f0: 720, f1: 940, dur: 0.035, vol: 0.032 });

@@ -423,6 +423,15 @@
 
     // muzzle / emitter flashes
     if (t.flash > 0) {
+      if(G.reef.active && (t.type==='vulcan'||t.type==='hammer')){
+        ctx.save();ctx.globalCompositeOperation='lighter';
+        for(const m of G.ports(t)){
+          const f=t.flash/(t.type==='hammer'?.14:.06);
+          Art.util.glow(ctx,m.x,m.y,3+7*f,'rgba(255,194,70,.9)','rgba(255,94,0,0)');
+          fillCircle(m.x,m.y,1.8*f,'#fff9cb');
+        }
+        ctx.restore();return;
+      }
       const mp = G.muzzlePoint(t);
       const ratio = t.type === 'vulcan' ? t.flash / 0.06 : t.type === 'hammer' ? t.flash / 0.14 : t.type === 'cryo' ? t.flash / 0.16 : t.flash / 0.05;
       const f = Math.max(0, Math.min(1, ratio));
@@ -622,6 +631,14 @@
     for (let i = 0; i < list.length; i++) {
       const t = list[i];
       const ratio = Math.max(0, t.life / t.maxLife);
+      if(!G.reef.active && t.barrel>0) continue;
+      if(G.reef.active && t.barrel!=null){
+        const u=Math.min(1,(1-ratio)*1.32+(t.barrel%3)*.066);
+        const dx=t.x2-t.x1,dy=t.y2-t.y1;
+        ctx.lineWidth=t.width;ctx.strokeStyle=rgbA(t.rgb,.82*ratio+.15);
+        lineTo(t.x1+dx*Math.max(0,u-.43),t.y1+dy*Math.max(0,u-.43),t.x1+dx*u,t.y1+dy*u);
+        fillCircle(t.x1+dx*u,t.y1+dy*u,1.55,'#fff5b2');continue;
+      }
       ctx.strokeStyle = rgbA(t.rgb, 0.88 * ratio);
       ctx.lineWidth = t.width * (0.5 + 0.5 * ratio);
       lineTo(t.x1, t.y1, t.x2, t.y2);
@@ -639,12 +656,20 @@
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
       if (p.dead) continue;
-      const x = p.x;
-      const y = p.y;
-      const a = p.angle;
+      const salvo=G.reef.active && p.ports;
+      for(let k=0;k<(salvo?salvo.length:1);k++){
+      const trail=salvo?p.trails[k]:[],tip=salvo?(trail.at(-1)||p.ports[k]):p;
+      const x=tip.x,y=tip.y,prev=trail.at(-2);
+      const a=prev?Math.atan2(y-prev.y,x-prev.x):p.angle;
+      ctx.save();
+      for(let j=1;j<trail.length;j++){
+        ctx.lineWidth=1.7;ctx.strokeStyle='rgba(255,201,128,'+(.72*j/trail.length)+')';
+        lineTo(trail[j-1].x,trail[j-1].y,trail[j].x,trail[j].y);
+      }
+      ctx.restore();
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(a);
+      ctx.rotate(a);if(salvo)ctx.scale(.69,.69);
       ctx.globalCompositeOperation = 'lighter';
       const g = ctx.createRadialGradient(-11, 0, 0, -11, 0, 14);
       g.addColorStop(0, 'rgba(255,228,160,0.9)');
@@ -681,6 +706,7 @@
       ctx.fillStyle = '#d0dde6';
       ctx.fillRect(2.5, -2.1, 1.6, 4.2);
       ctx.restore();
+      }
     }
   }
 

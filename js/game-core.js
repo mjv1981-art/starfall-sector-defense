@@ -940,6 +940,29 @@
     return { x: t.pivotX + Math.cos(t.angle) * (m - kick), y: t.pivotY + Math.sin(t.angle) * (m - kick) };
   };
 
+  // Match the ortho projection and barrel spacing of the Solar Reef meshes.
+  G.ports = function(t) {
+    const rack=t.type==='hammer', l=t.level, st=C.TOWERS[t.type].levels[l];
+    const count=rack?st.tubes:st.barrels, n=count/2;
+    const a=t.angle, cs=Math.cos(a), sn=Math.sin(a), pitch=rack?.31:.035;
+    const ports=[];
+    for(let i=0;i<count;i++){
+      const side=i<n?-1:1, j=i%n-l/2;
+      const spacing=[13,11.8,10.8][l];
+      const lateral=rack?j*spacing:side*(9+3.4*l)+j*6.3;
+      const height=rack?side*spacing*.48:0;
+      const reach=(rack?21.8:42.4)-4*(t.recoil||0);
+      const forward=reach*Math.cos(pitch)-height*Math.sin(pitch);
+      const up=(rack?22:15)+reach*Math.sin(pitch)+height*Math.cos(pitch);
+      if(G.reef.active) ports.push({x:t.x+1.1875*(cs*forward-sn*lateral),y:t.y-3+1.1875*(.791*(sn*forward+cs*lateral)-.611*up)});
+      else {
+        const m=G.muzzlePoint(t),off=(i-(count-1)/2)*5;
+        ports.push({x:m.x-sn*off,y:m.y+cs*off});
+      }
+    }
+    return ports;
+  };
+
   G.placeEnemy = function (e) {
     const p = pathPoint(e.distance);
     const nx = -Math.sin(p.angle);
@@ -1577,7 +1600,16 @@
     const ap = G.aimPoint(target);
     const sx = ap.x + rand(-5, 5);
     const sy = ap.y + rand(-5, 5);
-    G.addTracer(mp.x, mp.y, sx, sy, 0.055, rand(1.0, 1.7), '255,225,150');
+    if (!G.reef.active) {
+      G.addTracer(mp.x, mp.y, sx, sy, 0.055, rand(1.0, 1.7), '255,225,150');
+    } else {
+    const ports=G.ports(tower), width=rand(1,1.7);
+    ports.forEach((port,i)=>{
+      const spread=(i-(ports.length-1)/2)*2.3;
+      G.addTracer(port.x,port.y,sx-Math.sin(tower.angle)*spread,sy+Math.cos(tower.angle)*spread,.059,width*.78,'255,202,107');
+      s.tracers[s.tracers.length-1].barrel=i;
+    });
+    }
     G.emitSparks(mp.x, mp.y, 2, ['255,230,160', '255,190,100', '255,250,225'], 80, 210, { life: 0.13, size: 1.3, grav: 30 });
     // ejected brass
     if (s.particles.length < 1000) {
@@ -1608,6 +1640,7 @@
       targetId: target.id, life: 3.6, dead: false, smokeT: 0, retargetT: 0.2,
       stats: { dmg: st.dmg, splash: st.splash, airMult: st.airMult, groundMult: st.groundMult },
       ownerId: tower.id, level: tower.level,
+      ...(G.reef.active ? {ports:G.ports(tower), launchX:mp.x, launchY:mp.y, trails:Array.from({length:st.tubes},()=>[])} : {}),
     });
     G.emitSmoke(mp.x, mp.y, 3, { rgb: '122,130,138', speed: 28, size: 4, life: 0.5 });
     G.emitSparks(mp.x, mp.y, 4, ['255,190,100', '255,230,180'], 60, 230, { life: 0.28, size: 1.4, grav: 50 });
@@ -1771,6 +1804,23 @@
           detonateRocket(p);
           continue;
         }
+      }
+      // One homing solution and damage event. Each missile fans out, then
+      // closes on the same point, including after a target change.
+      if (p.ports && G.reef.active) {
+      const age=3.6-p.life, blend=Math.min(1,age/.18);
+      const aim=target&&!target.dead?G.aimPoint(target):null;
+      const close=aim?clamp((Math.hypot(aim.x-p.x,aim.y-p.y)-18)/60,0,1):1;
+      p.ports.forEach((port,k)=>{
+        const lane=k% (p.ports.length/2), row=k<p.ports.length/2?-1:1;
+        const offset=(lane-(p.ports.length/2-1)/2)*17+row*4;
+        const depth=row*9;
+        const dx=(port.x-p.launchX)*(1-blend)+blend*(Math.cos(p.angle)*depth-Math.sin(p.angle)*offset);
+        const dy=(port.y-p.launchY)*(1-blend)+blend*(Math.sin(p.angle)*depth+Math.cos(p.angle)*offset);
+        const line=p.trails[k];
+        line.push({x:p.x+dx*close,y:p.y+dy*close});
+        if(line.length>8)line.shift();
+      });
       }
       p.smokeT -= dt;
       if (p.smokeT <= 0) {

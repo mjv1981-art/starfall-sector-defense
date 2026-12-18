@@ -110,7 +110,92 @@
     vulcan:[36,72,462,392,221,302], hammer:[590,57,360,402,765,306],
     prism:[1080,0,402,469,1280,305], cryo:[88,512,367,464,271,810]
   };
+function createWorkshop(){
+const T=THREE,scene=new T.Scene(),camera=new T.OrthographicCamera(-64,64,64,-64,1,500)
+camera.position.set(0,158,122);camera.lookAt(0,0,0)
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
+renderer.setSize(256,256)
+const light=(x,y,z,intensity,tint)=>{let l=new T.DirectionalLight(tint,intensity);l.position.set(x,y,z);scene.add(l)}
+scene.add(new T.HemisphereLight(0xfff7ee,0x7c869e,.67))
+light(-3,7,3,1.7,0xffebcb);light(2,3,-5,2.5,0xbceaff);light(4,1,2,.69,0xffd6a4)
+function metal(color,specular=0xfff4d5,shininess=36){return new T.MeshPhongMaterial({color,specular,shininess})}
+const white=metal(0xe2d7c6,0xffffff,24),gold=metal(0xd28a29,0xffedaa,19),brass=metal(0x996020),black=metal(0x202535,0x8eaacb),steel=metal(0x475365),hole=metal(0x090d15,0x202635),blue=new T.MeshBasicMaterial({color:0x38ebff})
+const cache=[]
+const frames=new Map();function build(rocket,lvl){
+const root=new T.Group(),head=new T.Group(),gun=new T.Group()
+root.add(head);head.add(gun);head.position.y=rocket?22:15;gun.rotation.z=rocket?.31:.035
+function add(parent,g,m,x,y,z){const o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
+function cyl(p,m,x,y,z,r,len,axis='x',rt=r){
+let o=add(p,new T.CylinderGeometry(rt,r,len,32),m,x,y,z)
+if(axis==='x')o.rotation.z=-Math.PI/2
+if(axis==='z')o.rotation.x=Math.PI/2
+return o}
+function box(p,m,x,y,z,a,b,d){return add(p,new T.BoxGeometry(a,b,d),m,x,y,z)}
+function armor(p,m,pts,z,depth,b=.55){
+let shape=new T.Shape(pts.map(v=>new T.Vector2(...v)))
+add(p,new T.ExtrudeGeometry(shape,{depth,bevelSegments:2,bevelThickness:b,bevelSize:b,curveSegments:3}),m,0,0,z-depth/2)}
+for(let [y,r,h,m] of [[0,22,4,brass],[2,21,2,white],[4,19,3,black],[6,17,2,gold],[8,15,3,steel],[10,14,2,black]])cyl(root,m,0,y,0,r,h,'y')
+for(let j=0;j<12;j++){let a=j*Math.PI/6;let o=box(root,j%3?gold:blue,18*Math.cos(a),4,18*Math.sin(a),2,1.5,4);o.rotation.y=-a}
+const n=lvl+1
+if(rocket){
+const stride=[13,11.8,10.8][lvl],r=stride*.48,w=n*stride/2
+for(let j of [-1,1]){
+armor(head,brass,[[-14,-13],[-5,-16],[7,-15],[2,1],[-9,2]],j*(w+1),3)
+armor(gun,black,[[-24,1],[-16,10],[9,10],[17,4],[17,-6],[5,-10],[-17,-8]],j*w,3)
+armor(gun,white,[[-23,1],[-15,10],[-8,11],[16,8],[17,3],[2,2],[-7,-4],[-17,-5]],j*(w+2),3)
+armor(gun,gold,[[-6,-6],[4,1],[17,1],[17,-1],[5,-2],[-2,-7]],j*(w+3),2)
+armor(gun,white,[[-2,-8],[6,-3],[16,-3],[16,-7]],j*(w+2),3)
+for(let [radius,m,k] of [[6,black,4],[5,gold,5],[3.8,brass,6],[3.1,gold,7]])cyl(gun,m,-13,0,j*(w+k),radius,2,'z')
+}
+for(let i=0;i<n;i++){
+let z=(i-lvl/2)*stride
+for(let sign of [-1,1]){
+let y=sign*r
+for(let [x,rad,d,m] of [[0,r,38,steel],[-15,r+.32,3,gold],[4,r+.24,3,brass],[17,r+.35,6,white],[20,r+.5,2,gold],[21.1,r*.8,.5,hole],[21.5,r*.55,.4,black],[21.8,r*.45,.3,hole],[-19,r*.85,2,brass]])cyl(gun,m,x,y,z,rad,d)}
+let y=2*r+.7
+cyl(gun,black,-3,y,z,3.5,23)
+for(let x of [-12,1,6])cyl(gun,gold,x,y,z,3.85,2.6)
+cyl(gun,gold,11,y,z,3.2,8,'x',.16)
+}
+}else{
+let w=13+lvl*3.4
+cyl(gun,black,-3,0,0,15,13,'y')
+box(gun,black,-2,3,0,22,8,11)
+for(let x of [-6,-2,2])box(gun,blue,x,7.1,0,1.6,.4,7)
+for(let j of [-1,1]){
+const z=j*(w-4)
+armor(gun,gold,[[-21,-1],[-16,7],[-9,10],[6,10],[14,6],[14,-4],[2,-8],[-14,-7]],z,10)
+armor(gun,white,[[-21,0],[-16,8],[-9,11],[5,11],[12,7],[12,4],[-7,5],[-13,1],[-16,-5]],z,8.6)
+armor(gun,black,[[-12,-2],[-6,3],[10,3],[10,-4],[-5,-6]],z+j*4,2)
+for(let i=0;i<n;i++){
+let v=z+(i-lvl/2)*6.3,r=[4.2,3,2.65][lvl]
+for(let [x,rad,len,m] of [[14,r+1,13,brass],[14,r+.8,10,gold],[28,r,23,black],[21,r+.32,3,gold],[39,r+.52,6,gold],[40,r+.65,1,white],[42.4,r*.76,1,hole]])cyl(gun,m,x,0,v,rad,len)
+box(gun,blue,29,r,v,10,.38,1.25)
+}}
+armor(gun,white,[[-22,-3],[-21,3],[-17,6],[-14,2],[-15,-4]],0,14)
+}
+return {root,head,gun}}
+let active
+return function(c,a,rocket,level,kick){
+const id=level+(rocket?3:0),model=cache[id] ||= build(rocket,level)
+if(model!==active){if(active)scene.remove(active.root);scene.add(model.root);active=model}
+const yaw=Math.round(a*180/Math.PI),push=Math.round(Math.min(1,kick)*4),key=id+":"+yaw+":"+push;let frame=frames.get(key);if(!frame){model.head.rotation.y=-yaw*Math.PI/180;model.gun.position.x=-push
+renderer.render(scene,camera)
+frame=document.createElement("canvas");frame.width=frame.height=256;frame.getContext("2d").drawImage(renderer.domElement,0,0);if(frames.size>=96)frames.delete(frames.keys().next().value);frames.set(key,frame)}c.drawImage(frame,-76,-76,152,152)
+}}
+let renderMount
+function turret(c,x,y,a,rocket,t,level,recoil){
+c.save();c.translate(x,y);c.imageSmoothingEnabled=true
+c.drawImage(atlas,540,559,420,404,-48,-47,96,92)
+const kick=recoil??Math.exp(-(t%(rocket?1.7:.32))*(rocket?9:26))
+c.save();c.translate(3,3);c.scale(1,.8);c.rotate(a);c.fillStyle='#07102088';c.beginPath();c.ellipse(2,0,26,17,0,0,7);c.fill();c.restore()
+renderMount ||= createWorkshop()
+c.translate(0,-3);renderMount(c,a,rocket,level,kick)
+c.restore()
+}
+
   S.tower = function(ctx,type,level,angle,x,y,recoil=0) {
+    if(type==='hammer'||type==='vulcan')return turret(ctx,x,y,angle,type==='hammer',0,level,recoil);
     const [sx,sy,w,h,cx,cy]=crops[type];
     ctx.save();ctx.translate(x,y);ctx.imageSmoothingEnabled=true;
     const scale=.214+.014*level;
@@ -202,7 +287,15 @@
     await img.decode();
     return img;
   }
+  function script(src) {
+    return new Promise((resolve,reject)=>{
+      const el=document.createElement('script');
+      el.onload=resolve; el.onerror=reject; el.src=src;
+      document.head.appendChild(el);
+    });
+  }
   async function prepare(){
+    await Promise.all([window.THREE || script('js/three.min.js'), S.clips || script('js/reef-sounds.js')]);
     const [sea,assets,bots]=await Promise.all(['sea','atlas','bots'].map(load));
     atlas=assets;
     const core=Art._makeStill(240,ctx=>{
